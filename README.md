@@ -8,11 +8,11 @@ Two regions are built in: **Europe** (the area EuroSAT was collected from) and *
 
 ## Features
 
-- **Real map**, locked inside a visible region border so you can't scroll off into the rest of the world.
+- **Real Esri World Imagery satellite map**, locked inside a visible region border so you can't scroll off into the rest of the world.
 - **Movable capture square** drawn at its true ground size (640 m by default). Click the map to move it, nudge it with arrow buttons, or jump to a place name, `lat, lon` pair, or preset.
 - **One-click capture and analysis** of the square with all four models.
 - **Consensus banner** ("3 of 4 models agree: Forest"), a results table, and a per-class probability heatmap.
-- **Two imagery sources**: Sentinel-2 cloudless (same kind of data the models were trained on) or Esri World Imagery (high resolution).
+- **What you see is what is captured**: the map and the capture both use Esri World Imagery.
 - **Upload tab** to classify your own image.
 - **Panning and zooming never refresh the app**; only clicks and buttons do.
 
@@ -31,6 +31,8 @@ eurosat_app/
     ├── MobileNetV2.pth
     ├── ResNet-18.pth
     └── *_info.json        optional, one per model (see below)
+(optional) bunleng.png, me.png, sreyka.png, seavming.png, nemol.png
+                           team photos shown at the bottom of the app; a warning appears if one is missing
 ```
 
 ---
@@ -107,10 +109,7 @@ The architectures in `app.py` are copied from the training notebook, so the weig
 |---|---|
 | Weights folder | Where the `.pth` files are read from (default `saved_models`) |
 | Models to run | Choose which of the loaded models take part |
-| Capture source | **Sentinel-2 cloudless 2020** (default) or **Esri World Imagery** |
 | Capture size (metres) | Side of the square, 320 to 1920 m in steps of 160. Default **640 m** |
-
-The map's base layer (Sentinel-2, Esri, OpenStreetMap) is changed with the layer control at the top right of the map. This only changes what you *see*. What gets *captured* is set by **Capture source** in the sidebar.
 
 ---
 
@@ -149,8 +148,8 @@ The borders are hard limits for panning, and the square cannot be moved outside 
 
 - **Domain shift.** The models learned from European Sentinel-2 images. Rice paddies, tropical forest, floating villages and Khmer rooftops look different, so results in Cambodia show how well the models generalise, not how accurate they are. Wrong answers there are expected and informative.
 - **One label per patch.** EuroSAT patches are labelled as a single class. A real 640 m square often mixes several land types, so low confidence or disagreement between models is normal.
-- **Imagery date.** The Sentinel-2 layer is a cloud-free **2020** mosaic. Anything built or cleared since then is not shown.
-- **Resolution.** Esri imagery is much sharper than the 10 m Sentinel-2 the models saw. If Esri gives odd answers, switch to Sentinel-2.
+- **Imagery date and detail.** Esri World Imagery is a mosaic of different sources and dates, and its detail varies by location. Zoomed far in, some rural areas show lower-resolution or older imagery.
+- **Different imagery from training.** The models were trained on 10 m Sentinel-2 images, while Esri imagery is usually much sharper. Averaging the capture down to 64 × 64 pixels narrows the gap, but predictions can still differ from what Sentinel-2 would give.
 - **No dragging of the square.** The map component does not report drags back to Streamlit, so the square moves by click, arrows, or search.
 - **Square size is approximate.** Metres are converted to degrees with a spherical approximation, which is accurate to about 0.1% at these sizes.
 - **CPU inference.** The models run on the CPU, which is plenty for single patches.
@@ -163,9 +162,9 @@ The borders are hard limits for panning, and the square cannot be moved outside 
 |---|---|
 | "No models loaded" | The weights folder is wrong or empty. Check the path in the sidebar and the file names (`TinyVGG.pth`, `AlexNet.pth`, `MobileNetV2.pth`, `ResNet-18.pth`) |
 | Warning "could not load" for a model | The `.pth` does not match the architecture in `app.py` (for example a different number of classes or a modified model) |
-| "Capture failed" | No internet, or the imagery server is busy. Try again, or switch the capture source |
-| "The captured image is blank" | The source has no imagery at that spot or zoom. Move the square or change the source |
-| Map tiles do not appear | Check your connection. Try another base layer in the layer control |
+| "Capture failed" | No internet, or the imagery server is busy. Try again in a moment |
+| "The captured image is blank" | There is no imagery at that spot. Move the square a little |
+| Map tiles do not appear | Check your internet connection |
 | Place search says "Search failed" | The free geocoder (OpenStreetMap Nominatim) is rate-limited. Wait a moment, or type `lat, lon` instead |
 | Square not visible | Zoom in. At low zoom 640 m is smaller than a pixel |
 
@@ -187,12 +186,10 @@ All settings are near the top of `app.py`:
 
 | Service | Used for | Terms |
 |---|---|---|
-| [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020) | Default map layer and capture source | Free for **non-commercial** use with attribution |
-| Esri World Imagery | Optional map layer and capture source | Subject to Esri's terms of use; fine for a demo, check before wider use |
-| OpenStreetMap | Optional map layer | © OpenStreetMap contributors |
+| Esri World Imagery | Map layer and capture imagery | Subject to Esri's terms of use; fine for a demo, check before wider use |
 | OpenStreetMap Nominatim | Place search | Light, interactive use only; follow the [usage policy](https://operations.osmfoundation.org/policies/nominatim/) |
 
-The app shows attribution on the map and, when Sentinel-2 is the capture source, in the sidebar. Keep it if you share screenshots or deploy the app.
+The app shows the Esri attribution on the map and in the sidebar. Keep it if you share screenshots or deploy the app.
 
 ---
 

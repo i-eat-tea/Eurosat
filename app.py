@@ -24,7 +24,6 @@ import streamlit as st
 import torch
 import torch.nn as nn
 import torchvision.transforms as T
-from folium.raster_layers import WmsTileLayer
 from PIL import Image
 from streamlit_folium import st_folium
 
@@ -45,17 +44,9 @@ NATIVE_PX = 64            # EuroSAT patch size in pixels
 FETCH_PX = 256            # download at 4x, then average down to 64 (like a 10 m sensor pixel)
 HEADERS = {"User-Agent": "EuroSAT-model-tester/1.0 (student project)"}
 
-EOX_WMS = "https://tiles.maps.eox.at/wms"
-EOX_ATTR = ("Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH "
-            "(Contains modified Copernicus Sentinel data 2020)")
 ESRI_EXPORT = "https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export"
 ESRI_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
 ESRI_ATTR = "Esri, Maxar, Earthstar Geographics, and the GIS User Community"
-
-SOURCES = {
-    "Sentinel-2 cloudless 2020 (EOX, 10 m) - same sensor as the training data": "eox",
-    "Esri World Imagery (high resolution)": "esri",
-}
 
 # Approximate starting points - pan around to find a good patch
 EUROPE_PRESETS = {
@@ -359,22 +350,13 @@ def patch_bbox(lat, lon, side_m):
     return lon - dlon, lat - dlat, lon + dlon, lat + dlat
 
 
-def fetch_patch(source_key, lat, lon, side_m):
-    """Download the imagery under (lat, lon) and return a 64x64 patch plus its bounding box."""
+def fetch_patch(lat, lon, side_m):
+    """Download the Esri imagery under (lat, lon) and return a 64x64 patch plus its bounding box."""
     west, south, east, north = patch_bbox(lat, lon, side_m)
-    bbox = f"{west:.6f},{south:.6f},{east:.6f},{north:.6f}"
+    params = {"bbox": f"{west:.6f},{south:.6f},{east:.6f},{north:.6f}", "bboxSR": 4326, "imageSR": 4326,
+              "size": f"{FETCH_PX},{FETCH_PX}", "format": "jpg", "f": "image"}
 
-    if SOURCES[source_key] == "eox":
-        url = EOX_WMS
-        params = {"service": "WMS", "version": "1.1.1", "request": "GetMap",
-                  "layers": "s2cloudless-2020", "styles": "", "srs": "EPSG:4326",
-                  "bbox": bbox, "width": FETCH_PX, "height": FETCH_PX, "format": "image/jpeg"}
-    else:
-        url = ESRI_EXPORT
-        params = {"bbox": bbox, "bboxSR": 4326, "imageSR": 4326,
-                  "size": f"{FETCH_PX},{FETCH_PX}", "format": "jpg", "f": "image"}
-
-    resp = requests.get(url, params=params, headers=HEADERS, timeout=30)
+    resp = requests.get(ESRI_EXPORT, params=params, headers=HEADERS, timeout=30)
     resp.raise_for_status()
     if not resp.headers.get("Content-Type", "").startswith("image"):
         raise RuntimeError(f"The imagery server did not return an image: {resp.text[:200]}")
@@ -397,22 +379,16 @@ def geocode(query):
 
 
 def build_map(center, zoom, region):
-    """Leaflet map locked inside the region's border (panning and zooming stop at the edge)."""
+    """Esri satellite map locked inside the region's border (panning and zooming stop at the edge)."""
     cfg = REGIONS[region]
     south, west, north, east = cfg["bounds"]
     m = folium.Map(location=center, zoom_start=zoom, tiles=None, control_scale=True,
                    min_lat=south, max_lat=north, min_lon=west, max_lon=east, max_bounds=True,
                    maxBoundsViscosity=1.0,                 # 1.0 = solid wall, no elastic drag past it
                    minZoom=cfg["min_zoom"], maxZoom=19)
-    WmsTileLayer(url=EOX_WMS, layers="s2cloudless-2020_3857", fmt="image/jpeg", transparent=False,
-                 version="1.1.1", name="Sentinel-2 cloudless 2020 (EOX)", attr=EOX_ATTR,
-                 overlay=False, control=True, show=True).add_to(m)
-    folium.TileLayer(tiles=ESRI_TILES, attr=ESRI_ATTR, name="Esri World Imagery",
-                     overlay=False, max_zoom=19).add_to(m)
-    folium.TileLayer("OpenStreetMap", name="OpenStreetMap", overlay=False).add_to(m)
+    folium.TileLayer(tiles=ESRI_TILES, attr=ESRI_ATTR, name="Esri World Imagery", max_zoom=19).add_to(m)
     folium.Rectangle(bounds=[[south, west], [north, east]], color="#ffb000", weight=2,
                      dash_array="8 6", fill=False, interactive=False).add_to(m)   # the visible border
-    folium.LayerControl(collapsed=True).add_to(m)
     return m
 
 
@@ -576,7 +552,6 @@ with st.sidebar:
         st.stop()
 
     selected = st.multiselect("Models to run", list(models), default=list(models))
-    source_key = st.selectbox("Capture source", list(SOURCES))
     side_m = st.slider("Capture size (metres)", 320, 1920, 640, 160, key="side_m",
                        help="EuroSAT patches are 64 px at 10 m per pixel = 640 m on the ground. "
                             "Larger areas are averaged down to 64 px, so details are lost.")
@@ -592,8 +567,7 @@ with st.sidebar:
     if current_region() != FIRST_REGION:
         st.warning("Cambodia is outside the EuroSAT training area (European Sentinel-2 imagery). "
                    "Treat results here as a domain-shift test, not as the models' accuracy.")
-    if SOURCES[source_key] == "eox":
-        st.caption(EOX_ATTR + ". Free for non-commercial use.")
+    st.caption("Imagery: " + ESRI_ATTR + ".")
 
 tab_map, tab_upload = st.tabs(["🗺️ Map capture", "🖼️ Upload an image"])
 
@@ -631,11 +605,11 @@ with tab_map:
         else:
             try:
                 with st.spinner("Capturing imagery..."):
-                    img64, bbox = fetch_patch(source_key, lat, lon, side_m)
+                    img64, bbox = fetch_patch(lat, lon, side_m)
                 with st.spinner("Running the models..."):
                     results = analyze(img64, models, infos, selected)
                 st.session_state.capture = dict(img=img64, bbox=bbox, lat=lat, lon=lon,
-                                                source=source_key, side_m=side_m, results=results)
+                                                side_m=side_m, results=results)
             except Exception as e:
                 st.error(f"Capture failed: {e}")
 
