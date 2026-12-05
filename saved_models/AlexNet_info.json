@@ -1,0 +1,37 @@
+{
+  "name": "AlexNet",
+  "input_size": 227,
+  "normalisation_mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "normalisation_std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "class_names": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "learning_rate": 0.0001,
+  "epochs_trained": 25,
+  "best_epoch": 22,
+  "best_val_accuracy": 0.9498765432098766,
+  "test_accuracy": 0.9506172839506173,
+  "test_loss": 0.15221682531409897,
+  "macro_f1": 0.9501038603738717,
+  "parameters": 58322314,
+  "file_mb": 222.4871702194214,
+  "train_minutes": 28.67965930700302,
+  "inference_ms_per_image": 0.5239490419626236
+}

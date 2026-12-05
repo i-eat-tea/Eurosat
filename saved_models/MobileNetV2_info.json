@@ -1,0 +1,37 @@
+{
+  "name": "MobileNetV2",
+  "input_size": 224,
+  "normalisation_mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "normalisation_std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "class_names": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "learning_rate": 0.001,
+  "epochs_trained": 25,
+  "best_epoch": 25,
+  "best_val_accuracy": 0.9706172839506173,
+  "test_accuracy": 0.9728395061728395,
+  "test_loss": 0.07838075677864254,
+  "macro_f1": 0.9720321785889702,
+  "parameters": 2236682,
+  "file_mb": 8.76270580291748,
+  "train_minutes": 37.1415753642718,
+  "inference_ms_per_image": 0.9985106065869332
+}

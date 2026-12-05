@@ -1,0 +1,10 @@
+streamlit>=1.38
+streamlit-folium>=0.22
+folium>=0.17
+torch
+torchvision
+pillow
+numpy
+pandas
+requests
+matplotlib

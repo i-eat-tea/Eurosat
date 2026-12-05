@@ -1,0 +1,37 @@
+{
+  "name": "ResNet-18",
+  "input_size": 224,
+  "normalisation_mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "normalisation_std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "class_names": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "learning_rate": 0.001,
+  "epochs_trained": 25,
+  "best_epoch": 22,
+  "best_val_accuracy": 0.9646913580246913,
+  "test_accuracy": 0.9664197530864198,
+  "test_loss": 0.10401972495310474,
+  "macro_f1": 0.965751860180039,
+  "parameters": 11181642,
+  "file_mb": 42.72962474822998,
+  "train_minutes": 32.424319728215536,
+  "inference_ms_per_image": 1.1085588485002518
+}
