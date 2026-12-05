@@ -672,10 +672,10 @@ with tab_map:
     cols = st.columns(5)
     current_dir = os.path.dirname(os.path.abspath(__file__))
     creators = [
-    {"name": "LY NUMLENG", "img": "bunleng.png"},
+    {"name": "LY BUNLENG", "img": "bunleng.png"},
     {"name": "LY LAISRUN", "img": "me.png"},
-    {"name": "METH SREYKA", "img": "ROEURN PHANNET.jpg"},
-    {"name": "LY SEAVMING", "img": "e20230130.jpg"},
+    {"name": "METH SREYKA", "img": "sreyka.png"},
+    {"name": "LY SEAVMING", "img": "seavming.png"},
     {"name": "DUY NEMOL", "img": "nemol.png"},
     ]
 
@@ -706,10 +706,10 @@ with tab_upload:
     cols = st.columns(5)
     current_dir = os.path.dirname(os.path.abspath(__file__))
     creators = [
-    {"name": "LY NUMLENG", "img": "bunleng.png"},
+    {"name": "LY BUNLENG", "img": "bunleng.png"},
     {"name": "LY LAISRUN", "img": "me.png"},
-    {"name": "METH SREYKA", "img": "ROEURN PHANNET.jpg"},
-    {"name": "LY SEAVMING", "img": "e20230130.jpg"},
+    {"name": "METH SREYKA", "img": "sreyka.png"},
+    {"name": "LY SEAVMING", "img": "seavming.png"},
     {"name": "DUY NEMOL", "img": "nemol.png"},
     ]
 
